@@ -341,6 +341,12 @@ def _build_nexus_context(state: dict[str, Any]) -> str:
         for k, v in onchain.items():
             if v is not None:
                 parts.append(f"On-chain ({k}): {v}")
+    adanos = _endpoint_data(endpoints, "adanos_crypto_sentiment")
+    if adanos and adanos.get("rows"):
+        parts.append(
+            "Adanos Reddit crypto sentiment (inclusive UTC dates; trend is activity, not price):\n"
+            + json.dumps({key: adanos.get(key) for key in ("source", "window", "rows")})
+        )
     return "\n".join(parts) if parts else ""
 
 
