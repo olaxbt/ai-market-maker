@@ -238,6 +238,13 @@ class HistoricalNexusProvider:
         if positions:
             endpoints["oi_top_ranking"] = _ok({"data": {"positions": positions}})
 
+        # Optional per-coin rows written by nexus_data.historical.assetfeed.
+        from nexus_data.historical.assetfeed import load_heatmap_rows
+
+        heat = load_heatmap_rows(day, root=root)
+        if heat:
+            endpoints.setdefault("kol_heatmap", _ok({"rows": heat, "source": "assetfeed"}))
+
         endpoints.setdefault("news", _empty())
         endpoints.setdefault("news_analytics_sentiment", endpoints.get("sentiment") or _empty())
         _normalize_news_contract(endpoints)

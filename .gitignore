@@ -41,6 +41,7 @@ web/tsconfig.tsbuildinfo
 # data/macro/
 # data/fixtures/
 data/news_sentiment/raw/
+data/fixtures/assetfeed_daily.jsonl
 .cache
 
 # Local output

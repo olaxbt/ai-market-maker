@@ -37,6 +37,30 @@ Agents `news_narrative_miner`, `statistical_alpha_engine`, `retail_hype_tracker`
 
 Do not wire live Nexus per bar in backtest — it would inject look-ahead (today's news on 2022 bars).
 
+## Per-coin mentions for retail_hype_tracker (optional)
+
+`retail_hype_tracker` skips a bar that has no sentiment, trends or heatmap data. This step adds daily per-coin mention counts and a 0-100 sentiment index from the [AssetFeed Market Data API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=ai-market-maker):
+
+```bash
+export ASSETFEED_API_KEY=...   # or put it in .env
+uv run python -m nexus_data.historical.assetfeed            # BTC, ETH, SOL, last 7 days
+uv run python -m nexus_data.historical.assetfeed --coin BTC
+```
+
+Then add the desk to a copy of your deploy JSON and pass it with `--deploy`:
+
+```json
+"retail_hype_tracker": { "weight": 0.05, "llm_enabled": false, "enabled": true }
+```
+
+- Rows go to `data/fixtures/assetfeed_daily.jsonl`. Repeated runs merge into it.
+- The counts for day D are used by the bar dated D+1, so there is no look-ahead. The latest day may trail the current date.
+- Only those bar dates get data. A week of rows cannot judge the desk over a long window.
+- OHLCV must cover the same dates. Refresh `data/ohlcv/` or run the backtest with `--online`.
+- `bullish_ratio` is the sentiment index divided by 100, a proxy rather than a share of bullish posts. The tracker only adds it to FOMO, so a bearish index still raises FOMO slightly above 50.
+- A day with no index value is left out for that coin.
+- The mention z-score compares a weekday with at least four recent weekdays. Weekends get none. The tracker raises `Divergence_Warning` when it is above 1.5 or below -1.5.
+
 ## OHLCV-only two-desk mode
 
 For fastest smoke tests: `config/deploy.ohlcv_only.json` (technical_ta_engine + pattern_recognition_bot only).
